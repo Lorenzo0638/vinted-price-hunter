@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101812">
+  <meta name="description" content="Organizza annunci, valuta occasioni e monitora i tuoi profitti su Vinted.">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./icon.svg">
+  <link rel="stylesheet" href="./styles.css">
+  <title>Vinted Price Hunter</title>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="#" aria-label="Vinted Price Hunter home">
+        <span class="brand-mark">V</span><span><b>Vinted</b><small>PRICE HUNTER</small></span>
+      </a>
+      <div class="nav-label">WORKSPACE</div>
+      <nav class="nav">
+        <button class="nav-item active" data-view="dashboard"><span>▦</span> Panoramica</button>
+        <button class="nav-item" data-view="listings"><span>⌕</span> I miei annunci</button>
+        <button class="nav-item" data-view="deals"><span>✦</span> Occasioni</button>
+        <button class="nav-item" data-view="portfolio"><span>↗</span> Portafoglio</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="local-note"><span class="pulse"></span><div><b>Dati sul dispositivo</b><small>Salvataggio locale attivo</small></div></div>
+        <button class="nav-item" data-view="settings"><span>⚙</span> Impostazioni</button>
+      </div>
+    </aside>
+    <main class="main">
+      <header class="topbar">
+        <div><div class="eyebrow">IL TUO CENTRO DI CONTROLLO</div><h1 id="page-title">Panoramica</h1></div>
+        <div class="top-actions"><button class="icon-btn" id="export-btn" title="Esporta backup">⇩</button><button class="primary-btn" id="add-top">＋ <span>Nuovo annuncio</span></button></div>
+      </header>
+      <section id="view-dashboard" class="view active">
+        <div class="welcome-row"><div><h2>Trova il valore. <span>Cogli l'occasione.</span></h2><p>Analizza i tuoi annunci e tieni sotto controllo i margini.</p></div><div class="date-chip" id="today-label"></div></div>
+        <div class="stats-grid">
+          <article class="stat-card"><div class="stat-head">ANNUNCI SALVATI <span>▤</span></div><strong id="stat-count">0</strong><small>Nel tuo archivio</small></article>
+          <article class="stat-card"><div class="stat-head">VALORE POTENZIALE <span>◇</span></div><strong id="stat-potential">€0,00</strong><small>Profitto stimato totale</small></article>
+          <article class="stat-card"><div class="stat-head">INVESTITO <span>↗</span></div><strong id="stat-invested">€0,00</strong><small>Acquisti registrati</small></article>
+          <article class="stat-card"><div class="stat-head">PROFITTO REALIZZATO <span>↗</span></div><strong id="stat-profit">€0,00</strong><small>Vendite completate</small></article>
+        </div>
+        <div class="content-grid">
+          <article class="panel"><div class="panel-heading"><div><h3>Le occasioni migliori</h3><p>Annunci con il margine potenziale più alto</p></div><button class="text-btn" data-goto="deals">Vedi tutte →</button></div><div id="top-deals" class="deal-list empty-state">Aggiungi il tuo primo annuncio per iniziare.</div></article>
+          <article class="panel quick-panel"><div class="panel-heading"><div><h3>Parti da qui</h3><p>Tre passaggi per usare Price Hunter</p></div></div><div class="steps"><div><i>01</i><span><b>Salva un annuncio</b><small>Inserisci link e dettagli dell'articolo.</small></span></div><div><i>02</i><span><b>Stima il margine</b><small>Indica a quanto pensi di rivenderlo.</small></span></div><div><i>03</i><span><b>Registra il risultato</b><small>Segna acquisti e vendite nel portafoglio.</small></span></div></div><button class="secondary-btn full" id="quick-add">＋ Aggiungi un annuncio</button></article>
+        </div>
+        <div class="disclaimer">Le stime sono calcoli inseriti da te, non prezzi di mercato verificati. L'app non scarica né monitora automaticamente gli annunci Vinted.</div>
+      </section>
+      <section id="view-listings" class="view">
+        <div class="toolbar"><div><h2>Il tuo archivio</h2><p>Gestisci gli articoli che stai valutando.</p></div><button class="primary-btn" id="add-list">＋ Nuovo annuncio</button></div>
+        <div class="filter-row"><input id="listing-search" class="field search-field" placeholder="Cerca per titolo o brand…"><select id="listing-filter" class="field"><option value="all">Tutti gli stati</option><option value="watching">Da valutare</option><option value="bought">Acquistati</option><option value="sold">Venduti</option></select><select id="listing-sort" class="field"><option value="score">Score più alto</option><option value="profit">Profitto potenziale</option><option value="newest">Più recenti</option><option value="price">Prezzo crescente</option></select></div>
+        <div id="listing-grid" class="listing-grid"></div>
+      </section>
+      <section id="view-deals" class="view">
+        <div class="toolbar"><div><h2>Occasioni da valutare</h2><p>Ordinate in base al margine e al punteggio stimato.</p></div><div class="mini-pill">Soglia attuale: <b id="min-profit-label">€10</b></div></div>
+        <div id="deals-grid" class="listing-grid"></div>
+        <div class="disclaimer">Lo score è un indicatore euristico basato su margine, prezzo e completezza dei dati. Non garantisce che l'articolo si venda né che il prezzo stimato sia raggiungibile.</div>
+      </section>
+      <section id="view-portfolio" class="view">
+        <div class="toolbar"><div><h2>Portafoglio</h2><p>Traccia acquisti, vendite e risultati.</p></div></div>
+        <div class="stats-grid compact"><article class="stat-card"><div class="stat-head">CAPITALE INVESTITO</div><strong id="portfolio-invested">€0,00</strong></article><article class="stat-card"><div class="stat-head">RICAVI VENDITE</div><strong id="portfolio-revenue">€0,00</strong></article><article class="stat-card"><div class="stat-head">PROFITTO NETTO</div><strong id="portfolio-net">€0,00</strong></article></div>
+        <article class="panel"><div class="panel-heading"><div><h3>Movimenti</h3><p>Articoli acquistati e venduti.</p></div></div><div id="portfolio-list" class="table-wrap"></div></article>
+      </section>
+      <section id="view-settings" class="view">
+        <div class="toolbar"><div><h2>Impostazioni</h2><p>Configura i criteri di valutazione.</p></div></div>
+        <article class="panel settings-panel"><label>Profitto minimo desiderato (€)<input class="field" id="setting-min" type="number" min="0" step="1"></label><label>Budget massimo per articolo (€)<input class="field" id="setting-budget" type="number" min="0" step="1"></label><label>Costi extra medi per articolo (€)<input class="field" id="setting-costs" type="number" min="0" step="0.5"></label><button class="primary-btn" id="save-settings">Salva impostazioni</button><hr><div class="setting-row"><div><b>Esporta backup</b><small>Scarica annunci e impostazioni in formato JSON.</small></div><button class="secondary-btn" id="export-settings">Esporta</button></div><div class="setting-row"><div><b>Importa backup</b><small>Ripristina un backup JSON precedente.</small></div><label class="secondary-btn file-btn">Scegli file<input type="file" id="import-file" accept="application/json"></label></div><div class="setting-row danger-row"><div><b>Reset archivio</b><small>Elimina i dati salvati su questo dispositivo.</small></div><button class="danger-btn" id="reset-data">Reset</button></div></article>
+      </section>
+    </main>
+  </div>
+  <div class="modal-backdrop" id="modal-backdrop" hidden><section class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title"><div class="modal-head"><div><div class="eyebrow">SCHEDA PRODOTTO</div><h2 id="modal-title">Nuovo annuncio</h2></div><button class="icon-btn" id="close-modal" aria-label="Chiudi">×</button></div><form id="listing-form"><input type="hidden" id="edit-id"><div class="form-grid"><label class="wide">Titolo articolo *<input class="field" id="f-title" required maxlength="90" placeholder="Es. Nike Air Max 90"></label><label>Brand<input class="field" id="f-brand" placeholder="Nike"></label><label>Categoria<select class="field" id="f-category"><option>Scarpe</option><option>Abbigliamento</option><option>Accessori</option><option>Elettronica</option><option>Collezionismo</option><option>Altro</option></select></label><label>Prezzo richiesto (€) *<input class="field" id="f-price" required type="number" min="0" step="0.01"></label><label>Rivendita stimata (€)<input class="field" id="f-resale" type="number" min="0" step="0.01"></label><label>Costi extra (€)<input class="field" id="f-costs" type="number" min="0" step="0.01"></label><label>Condizioni<select class="field" id="f-condition"><option>Nuovo con cartellino</option><option>Ottime</option><option>Buone</option><option>Discrete</option></select></label><label class="wide">Link annuncio Vinted<input class="field" id="f-url" type="url" placeholder="https://www.vinted.it/items/…"></label><label class="wide">Note<textarea class="field" id="f-notes" rows="2" placeholder="Taglia, modello, difetti, dettagli…"></textarea></label></div><div class="estimate-box" id="estimate-box">Inserisci prezzo e rivendita stimata per calcolare il margine.</div><div class="modal-actions"><button type="button" class="secondary-btn" id="cancel-modal">Annulla</button><button type="submit" class="primary-btn">Salva annuncio</button></div></form></section></div>
+  <div class="toast" id="toast" role="status"></div>
+  <script src="./app.js"></script>
+</body>
+</html>
