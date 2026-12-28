@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#101812"><meta name="description" content="Analisi acquisti, gestione articoli e portafoglio reselling.">
+<meta name="theme-color" content="#101812"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Resell AI"><link rel="apple-touch-icon" href="./icon.svg"><meta name="description" content="Analisi acquisti, gestione articoli e portafoglio reselling.">
 <link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon.svg">
 <title>Resell AI · Il tuo centro reselling</title>
 <style>
@@ -19,7 +19,7 @@
 <div class="layout">
 <nav class="nav">
 <button class="active" data-page="dashboard">▦ &nbsp;Dashboard</button>
-<button data-page="analysis">⌕ &nbsp;Analizza articolo</button>
+<button data-page="analysis">⌕ &nbsp;Analizza articolo</button><button data-page="offers">€ &nbsp;Calcola offerte</button>
 <button data-page="inventory">▤ &nbsp;I miei articoli</button>
 <button data-page="wallet">€ &nbsp;Portafoglio</button>
 <div class="navhint">Analisi assistita, archivio acquisti e registro finanziario. I dati restano su questo dispositivo.</div>
@@ -70,6 +70,27 @@
 <div id="analysis-result" class="resultbox hidden"></div>
 </form>
 </section>
+
+<section class="page" id="offers">
+<div class="hero"><div class="eyebrow">DECISIONI DI PREZZO</div><h1>Calcola le <span class="green">offerte.</span></h1><p>Due strumenti distinti: quanto offrire quando compri e qual è il minimo da accettare quando vendi.</p></div>
+<div class="panel">
+<div class="panelhead"><div><h2>1. Sto comprando: prezzo massimo</h2><p>Non superare il limite se vuoi conservare il profitto desiderato.</p></div><span class="pill good">ACQUISTO</span></div>
+<div class="formgrid three">
+<label>Rivendita realistica (€)<input id="buy-resale" type="number" min="0" step=".01" placeholder="Es. 45"></label>
+<label>Costi totali previsti (€)<input id="buy-costs" type="number" min="0" step=".01" value="0"></label>
+<label>Profitto minimo desiderato (€)<input id="buy-profit" type="number" min="0" step=".01" value="10"></label>
+</div><div class="resultbox"><small class="muted">PREZZO MASSIMO DA OFFRIRE</small><div class="n green" id="buy-limit" style="font:800 30px Manrope;margin-top:5px">—</div><p class="muted" id="buy-explain">Inserisci i valori per calcolare il limite.</p></div>
+</div>
+<div class="panel">
+<div class="panelhead"><div><h2>2. Sto vendendo: offerta minima</h2><p>Il sistema ti dice sotto quale cifra non conviene accettare.</p></div><span class="pill warn">VENDITA</span></div>
+<div class="formgrid three">
+<label>Quanto hai pagato (€)<input id="sell-buy" type="number" min="0" step=".01" placeholder="Es. 20"></label>
+<label>Costi sostenuti (€)<input id="sell-costs" type="number" min="0" step=".01" value="0"></label>
+<label>Profitto minimo che vuoi tenere (€)<input id="sell-profit" type="number" min="0" step=".01" value="5"></label>
+</div><div class="resultbox"><small class="muted">OFFERTA MINIMA DA ACCETTARE</small><div class="n green" id="sell-floor" style="font:800 30px Manrope;margin-top:5px">—</div><p class="muted" id="sell-explain">Inserisci quanto hai pagato e il profitto minimo desiderato.</p></div>
+<div class="notice"><div>ⓘ</div><div><b>Regola di calcolo.</b> Offerta minima = prezzo di acquisto + costi sostenuti + profitto minimo desiderato. Il prezzo massimo d'acquisto usa la formula inversa. Inserisci nei costi eventuali promozioni, imballaggi o altre spese a tuo carico. Le spese di spedizione normalmente pagate dall'acquirente non vanno conteggiate come un tuo costo.</div></div>
+</div>
+</section>
 <section class="page" id="inventory">
 <div class="hero"><div class="eyebrow">IL TUO MAGAZZINO</div><h1>I miei <span class="green">articoli.</span></h1><p>Segui ogni articolo dalla valutazione alla vendita e registra i movimenti automaticamente.</p></div>
 <div class="sectionhead"><h2>Archivio prodotti</h2><span class="pill" id="inventory-count">0 ARTICOLI</span></div>
@@ -118,6 +139,14 @@ function statusLabel(s){return({watching:'Da valutare',purchased:'Acquistato',li
 function renderRecent(){const arr=[...state.items].slice(0,4);$('recent').className=arr.length?'itemlist':'empty';$('recent').innerHTML=arr.length?arr.map(i=>'<div class="itemcard"><div class="itemcardtop"><div><div class="productrow"><div class="thumb">▣</div><div><h3>'+esc(i.title)+'</h3><div class="itemmeta">'+esc(i.brand||'Marca non indicata')+' · '+esc(i.size||'Taglia n.d.')+' · '+esc(i.conditionLabel)+'</div></div></div></div><div class="right"><span class="pill '+(i.status==='sold'?'good':'')+'">'+statusLabel(i.status)+'</span><div style="font:800 15px Manrope;margin-top:7px">'+fmt(i.profitEstimate)+'</div><small class="muted">margine stimato</small></div></div></div>').join(''):'Ancora nessuna attività. Inizia analizzando il link di un articolo.'}
 function renderInventory(){const arr=state.items;$('inventory-count').textContent=arr.length+' ARTICOLI';$('inventory-list').innerHTML=arr.length?arr.map(i=>'<article class="itemcard"><div class="itemcardtop"><div><div class="productrow"><div class="thumb">▣</div><div><h3>'+esc(i.title)+'</h3><div class="itemmeta">'+esc(i.brand||'Marca non indicata')+' · '+esc(i.category)+' · '+esc(i.size||'Taglia n.d.')+'<br>Annuncio: '+fmt(i.ask)+' · Acquisto consigliato: '+fmt(i.maxBuy)+' · Rivendita stimata: '+fmt(i.resale)+'</div><div style="margin-top:8px"><a href="'+esc(i.url)+'" target="_blank" rel="noopener" class="muted">Apri annuncio originale ↗</a></div></div></div></div><div class="right"><span class="pill '+(i.status==='sold'?'good':i.status==='watching'?'warn':'')+'">'+statusLabel(i.status)+'</span><div style="font:800 17px Manrope;margin-top:7px">'+fmt(i.status==='sold'?i.sale-i.buy-i.costs:i.profitEstimate)+'</div><small class="muted">'+(i.status==='sold'?'profitto effettivo':'margine stimato')+'</small></div></div><div class="actions">'+(i.status==='watching'?'<button class="btn secondary" data-action="buy" data-id="'+i.id+'">Segna acquistato</button>':'')+(i.status==='purchased'?'<button class="btn secondary" data-action="listed" data-id="'+i.id+'">Pubblicato in vendita</button>':'')+(i.status==='purchased'||i.status==='listed'?'<button class="btn" data-action="sell" data-id="'+i.id+'">Registra vendita</button>':'')+'<button class="btn ghost" data-action="copy" data-id="'+i.id+'">Descrizione</button><button class="btn danger" data-action="delete" data-id="'+i.id+'">Elimina</button></div></article>').join(''):'<div class="empty">Non hai ancora salvato articoli. Vai su “Analizza articolo” per aggiungerne uno.</div>'}
 function renderMoves(){const arr=state.moves;$('movements').innerHTML=arr.length?arr.map(m=>'<tr><td>'+new Date(m.date).toLocaleDateString('it-IT')+'</td><td>'+esc(m.note)+'</td><td>'+esc(m.item||'—')+'</td><td class="'+(m.amount>=0?'green':'red')+'"><strong>'+(m.amount>=0?'+':'')+fmt(m.amount)+'</strong></td></tr>').join(''):'<tr><td colspan="4" class="muted">Nessun movimento registrato.</td></tr>'}
+
+function updateOfferCalculators(){
+ const br=Number($('buy-resale').value),bc=Number($('buy-costs').value)||0,bp=Number($('buy-profit').value)||0;
+ if($('buy-resale').value!==''&&br>=0){const limit=Math.max(0,br-bc-bp);$('buy-limit').textContent=fmt(limit);$('buy-explain').textContent='Rivendita '+fmt(br)+' − costi '+fmt(bc)+' − profitto desiderato '+fmt(bp)+'.';}else{$('buy-limit').textContent='—';$('buy-explain').textContent='Inserisci i valori per calcolare il limite.';}
+ const sb=$('sell-buy').value===''?null:Number($('sell-buy').value),sc=Number($('sell-costs').value)||0,sp=Number($('sell-profit').value)||0;
+ if(sb!==null&&sb>=0){const floor=sb+sc+sp;$('sell-floor').textContent=fmt(floor);$('sell-explain').textContent='Sotto '+fmt(floor)+' rinunceresti al profitto minimo impostato. A '+fmt(floor)+' recuperi i costi e ottieni '+fmt(sp)+' di profitto.';}else{$('sell-floor').textContent='—';$('sell-explain').textContent='Inserisci quanto hai pagato e il profitto minimo desiderato.';}
+}
+['buy-resale','buy-costs','buy-profit','sell-buy','sell-costs','sell-profit'].forEach(id=>$(id).addEventListener('input',updateOfferCalculators));
 function parseComps(s){return String(s).split(/[,;\s]+/).map(x=>Number(x.replace(',','.'))).filter(x=>Number.isFinite(x)&&x>0)}
 const conditionFactor={new:1,excellent:.92,good:.82,fair:.65,poor:.4};
 const conditionText={new:'Nuovo con etichette',excellent:'Ottime condizioni',good:'Buone condizioni',fair:'Segni di usura / difetti',poor:'Da riparare'};
@@ -152,7 +181,7 @@ if(action==='delete'){if(!confirm('Eliminare questo articolo? I movimenti già r
 $('save-capital').addEventListener('click',()=>{const v=Number($('initial-capital').value);if(!Number.isFinite(v)||v<0){toast('Capitale non valido');return}state.capital=v;persist();toast('Capitale iniziale aggiornato')});
 $('add-movement').addEventListener('click',()=>{const v=Number($('manual-amount').value),note=$('manual-note').value.trim();if(!Number.isFinite(v)||v===0||!note){toast('Inserisci importo e descrizione');return}move(v,note);$('manual-amount').value='';$('manual-note').value='';persist();toast('Movimento registrato')});
 $('export-data').addEventListener('click',()=>{const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='resell-intelligence-backup.json';a.click();URL.revokeObjectURL(a.href)});
-renderAll();
+renderAll();updateOfferCalculators();
 if('serviceWorker'in navigator&&location.protocol.startsWith('http'))addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 </script>
 </body></html>
