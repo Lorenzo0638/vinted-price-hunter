@@ -42,7 +42,7 @@
 <form id="analysis-form" class="panel">
 <div class="panelhead"><div><h2>1. Annuncio e prodotto</h2><p>Compila i dati dell'articolo che stai valutando.</p></div><span class="pill">STEP 01</span></div>
 <div class="formgrid">
-<label class="wide">Link dell'annuncio Vinted<input id="a-url" type="url" placeholder="https://www.vinted.it/items/..." required></label>
+<label class="wide">Link dell'annuncio Vinted<input id="a-url" type="url" placeholder="https://www.vinted.it/items/..." required></label><div class="wide panel" style="margin:0;padding:15px;background:#f8fcf8"><div class="panelhead"><div><h2>Analisi automatica con AI</h2><p>Carica le foto dell'annuncio: l'AI esamina dettagli, condizioni e possibili segnali di contraffazione.</p></div><span class="pill">AI VISIVA</span></div><label>Foto dell'articolo (max 8)<input id="ai-photos" type="file" accept="image/jpeg,image/png,image/webp" multiple></label><div class="actions"><button class="btn" type="button" id="run-ai-analysis">Analizza foto con AI</button></div><div id="ai-analysis-result" class="hidden" style="margin-top:14px"></div></div>
 <label>Nome articolo<input id="a-title" maxlength="100" placeholder="Es. Felpa vintage logo ricamato" required></label>
 <label>Marca<input id="a-brand" maxlength="60" placeholder="Es. Nike, Levi's, Carhartt"></label>
 <label>Categoria<select id="a-category"><option>Felpe</option><option>Maglie e polo</option><option>Giacche</option><option>Jeans e pantaloni</option><option>Scarpe</option><option>Altro abbigliamento</option></select></label>
@@ -147,6 +147,31 @@ function updateOfferCalculators(){
  if(sb!==null&&sb>=0){const floor=sb+sc+sp;$('sell-floor').textContent=fmt(floor);$('sell-explain').textContent='Sotto '+fmt(floor)+' rinunceresti al profitto minimo impostato. A '+fmt(floor)+' recuperi i costi e ottieni '+fmt(sp)+' di profitto.';}else{$('sell-floor').textContent='—';$('sell-explain').textContent='Inserisci quanto hai pagato e il profitto minimo desiderato.';}
 }
 ['buy-resale','buy-costs','buy-profit','sell-buy','sell-costs','sell-profit'].forEach(id=>$(id).addEventListener('input',updateOfferCalculators));
+
+async function runVisualAI(){
+ const url=$("a-url").value.trim(), files=Array.from($("ai-photos").files||[]);
+ const out=$("ai-analysis-result");out.classList.remove("hidden");
+ if(!url){out.innerHTML="<span class='pill bad'>Inserisci prima il link Vinted</span>";return;}
+ if(files.length===0||files.length>8){out.innerHTML="<span class='pill warn'>Carica da 1 a 8 fotografie</span>";return;}
+ if(files.some(f=>!["image/jpeg","image/png","image/webp"].includes(f.type))){out.innerHTML="<span class='pill bad'>Formato non supportato: usa JPG, PNG o WebP</span>";return;}
+ out.innerHTML="<span class='pill warn'>Analisi in corso…</span><p class='muted'>Le immagini vengono inviate al backend AI. Non chiudere la pagina.</p>";
+ try{
+  const images=await Promise.all(files.map(f=>new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(f)})));
+  const response=await fetch("https://resell-intelligence-api.onrender.com/api/analyze",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({url,askingPrice:$("a-ask").value||null,images})});
+  const data=await response.json();
+  if(!response.ok)throw new Error(data.message||data.error||"Errore durante l'analisi");
+  const a=data.analysis||{};
+  if(a.itemName)$("a-title").value=a.itemName;
+  if(a.brand)$("a-brand").value=a.brand;
+  if(a.size)$("a-size").value=a.size;
+  if(a.visibleWear?.length)$("a-defects").value=a.visibleWear.join("; ");
+  const cond={new_with_tags:"new",like_new:"excellent",good:"good",fair:"fair",poor:"poor"};
+  if(cond[a.condition])$("a-condition").value=cond[a.condition];
+  const risk={low:"Rischio visivo basso (non certifica autenticità)",medium:"Rischio visivo medio",high:"Rischio visivo alto",undetermined:"Autenticità non determinabile"};
+  out.innerHTML="<div class='panelhead'><div><h2>Risultato dell'analisi visiva</h2><p>"+esc(a.itemName||"Articolo non identificato")+" · "+esc(a.brand||"Marca non identificata")+"</p></div><span class='pill "+(a.authenticityRisk==="high"?"bad":a.authenticityRisk==="low"?"good":"warn")+"'>"+esc(risk[a.authenticityRisk]||"Da verificare")+"</span></div><p><b>Modello:</b> "+esc(a.model||"Non identificato")+" · <b>Taglia:</b> "+esc(a.size||"Non leggibile")+" · <b>Condizioni:</b> "+esc(a.condition||"Incerto")+"</p><p><b>Segni di usura:</b> "+esc((a.visibleWear||[]).join("; ")||"Nessuno rilevato nelle foto")+"</p><p><b>Indicatori di autenticità:</b> "+esc((a.authenticitySignals||[]).join("; ")||"Nessuno conclusivo")+"</p><p><b>Controlli da chiedere:</b> "+esc((a.missingChecks||[]).join("; ")||"Ulteriori foto e prova d'acquisto se disponibili")+"</p><div class='notice'><div>ⓘ</div><div><b>"+esc(a.counterfeitWarning||"L'analisi visiva non certifica l'originalità.")+"</b> Valutazione AI preliminare: "+esc(a.confidence||"bassa")+" confidenza.</div></div><p class='muted'>Prezzo: nessuna quotazione automatica disponibile. Per rispettare la regola Vinted Italia, non inventiamo un prezzo senza comparabili Vinted verificati. Inseriscili nel campo dedicato per calcolare il prezzo massimo d'acquisto.</p>";
+ }catch(e){out.innerHTML="<span class='pill bad'>Analisi non completata</span><p class='muted'>"+esc(e.message)+"</p>";}
+}
+$("run-ai-analysis").addEventListener("click",runVisualAI);
 function parseComps(s){return String(s).split(/[,;\s]+/).map(x=>Number(x.replace(',','.'))).filter(x=>Number.isFinite(x)&&x>0)}
 const conditionFactor={new:1,excellent:.92,good:.82,fair:.65,poor:.4};
 const conditionText={new:'Nuovo con etichette',excellent:'Ottime condizioni',good:'Buone condizioni',fair:'Segni di usura / difetti',poor:'Da riparare'};
