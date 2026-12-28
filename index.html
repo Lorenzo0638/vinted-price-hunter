@@ -1,8 +1,158 @@
 <!doctype html>
-<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#101812"><meta name="description" content="Ricerca prodotti Vinted"><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon.svg"><link rel="stylesheet" href="./styles.css"><title>Vinted Price Hunter · Ricerca prodotti</title></head>
-<body><div class="shell"><header class="top"><a class="brand" href="#"><span class="logo">V</span><span>VINTED <b>PRICE HUNTER</b></span></a><span class="private">PERSONALE · GRATIS</span></header>
-<main><section class="intro"><div class="eyebrow">IL TUO RADAR VINTED</div><h1>Ricerca <em>prodotti.</em></h1><p>Crea le tue ricerche, tienile ordinate e apri al volo i risultati su Vinted.</p></section>
-<section class="panel"><div class="section-head"><div><h2>Nuova ricerca</h2><p>Definisci cosa vuoi trovare.</p></div><span class="plus">＋</span></div><form id="search-form"><label>Nome ricerca<input id="name" maxlength="60" placeholder="Es. Nike Dunk sotto 70€" required></label><div class="fields"><label>Parole chiave<input id="query" placeholder="Nike Dunk Low" required></label><label>Marca <input id="brand" placeholder="Nike"></label><label>Prezzo massimo (€)<input id="max-price" type="number" min="0" step="1" placeholder="70"></label><label>Taglia <input id="size" placeholder="42 / M / L"></label><label>Categoria<select id="category"><option value="">Tutte le categorie</option><option>Scarpe</option><option>Abbigliamento</option><option>Accessori</option><option>Elettronica</option><option>Collezionismo</option></select></label><label>Condizione<select id="condition"><option value="">Qualsiasi condizione</option><option>Nuovo con etichette</option><option>Nuovo senza etichette</option><option>Ottime condizioni</option><option>Buone condizioni</option></select></label></div><button class="primary" type="submit">＋ Salva ricerca</button></form></section>
-<section class="saved"><div class="section-head"><div><h2>Le mie ricerche</h2><p id="count">0 ricerche salvate</p></div><button id="clear" class="quiet">Svuota</button></div><div id="searches" class="searches"></div></section>
-<section class="notice"><div class="notice-icon">i</div><div><b>Come funziona in questa versione</b><p>Le ricerche vengono salvate nell'app e aperte su Vinted con le parole chiave impostate. Questa versione non intercetta autonomamente i nuovi annunci e non invia notifiche automatiche: per farlo serve una fonte dati autorizzata da Vinted. Non vengono effettuati scraping o accessi automatici al marketplace.</p></div></section>
-<footer>Vinted Price Hunter · I dati delle ricerche restano salvati su questo dispositivo.</footer></main></div><div id="toast" class="toast"></div><script src="./app.js"></script></body></html>
+<html lang="it">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101812"><meta name="description" content="Analisi acquisti, gestione articoli e portafoglio reselling.">
+<link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon.svg">
+<title>Resell AI · Il tuo centro reselling</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@600;700;800&display=swap');
+:root{--bg:#f4f7f3;--ink:#17231b;--muted:#758078;--line:#e3eae2;--green:#176b43;--pale:#eaf4ec;--lime:#c8f36a;--red:#b54747;--amber:#9a6a13;--card:#fff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px 'DM Sans',sans-serif}.shell{max-width:1120px;margin:auto;padding:0 24px}.top{height:74px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);gap:12px}.brand{display:flex;gap:11px;align-items:center;text-decoration:none;color:var(--ink);font-weight:800;letter-spacing:1px;font-size:12px}.logo{width:39px;height:39px;display:grid;place-items:center;background:#101b14;color:var(--lime);border-radius:12px;font:800 21px Manrope}.brand b{display:block;color:var(--green);font-size:10px;letter-spacing:2px;margin-top:3px}.tag{font-size:9px;letter-spacing:1.2px;color:var(--green);background:var(--pale);padding:8px 11px;border-radius:20px;font-weight:800}.layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:26px;padding:27px 0 42px}.nav{display:flex;flex-direction:column;gap:7px;position:sticky;top:15px;align-self:start}.nav button{border:0;background:transparent;text-align:left;padding:13px 14px;border-radius:10px;color:#66736a;font:700 12px 'DM Sans';cursor:pointer}.nav button.active,.nav button:hover{background:#e7f1e8;color:var(--green)}.nav .navhint{margin:18px 12px 0;color:#9aa39b;font-size:10px;line-height:1.6}.content{min-width:0}.page{display:none}.page.active{display:block}.eyebrow{font-size:10px;letter-spacing:2px;color:var(--green);font-weight:800}.hero{margin:5px 0 23px}.hero h1{font:800 clamp(28px,5vw,39px) Manrope;letter-spacing:-1.6px;margin:8px 0}.hero p,.muted{color:var(--muted);font-size:12px;line-height:1.6;margin:0}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.stat,.panel,.itemcard{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:17px;box-shadow:0 8px 25px #14281906}.stat .label{font-size:10px;color:var(--muted);font-weight:700}.stat .value{font:800 24px Manrope;margin-top:7px;letter-spacing:-.7px}.stat .sub{font-size:10px;color:var(--muted);margin-top:4px}.green{color:var(--green)}.red{color:var(--red)}.sectionhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:25px 0 13px}.sectionhead h2,.panel h2{font:800 16px Manrope;margin:0}.panel{padding:21px;margin-bottom:15px}.panelhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:17px}.panelhead p{font-size:11px;color:var(--muted);margin:5px 0 0}.formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.formgrid.three{grid-template-columns:repeat(3,minmax(0,1fr))}label{display:grid;gap:7px;color:#536057;font-size:11px;font-weight:700}input,select,textarea{width:100%;border:1px solid #dfe6df;border-radius:9px;padding:11px 12px;background:#fff;color:var(--ink);font:500 13px 'DM Sans';outline:none}textarea{min-height:100px;resize:vertical;line-height:1.5}input:focus,select:focus,textarea:focus{border-color:#65a17a;box-shadow:0 0 0 3px #176b4310}.wide{grid-column:1/-1}.btn{border:0;border-radius:9px;background:var(--green);color:white;padding:12px 16px;font:700 12px 'DM Sans';cursor:pointer}.btn:hover{background:#105735}.btn.secondary{background:#eaf4ec;color:var(--green)}.btn.ghost{background:#fff;color:#5e6a62;border:1px solid var(--line)}.btn.danger{background:#fff0f0;color:var(--red);border:1px solid #f1d8d8}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}.pill{display:inline-flex;align-items:center;padding:5px 8px;border-radius:20px;background:#f0f3f0;color:#657168;font-size:9px;font-weight:800}.pill.good{background:#e6f4e9;color:#176b43}.pill.warn{background:#fff5df;color:#95680d}.pill.bad{background:#fff0f0;color:#ae4141}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:480px}th,td{text-align:left;padding:12px 10px;border-bottom:1px solid #edf0ed;font-size:11px}th{color:#849087;font-size:9px;text-transform:uppercase;letter-spacing:.8px}td strong{font-size:12px}.empty{border:1px dashed #d6e0d6;border-radius:12px;padding:25px;text-align:center;color:var(--muted);font-size:12px}.notice{display:flex;gap:10px;padding:13px 14px;border:1px solid #e8e9d8;background:#fbfcf5;border-radius:11px;color:#697166;font-size:10px;line-height:1.6;margin:13px 0}.notice b{color:#465142}.resultbox{border:1px solid #dce9dd;background:#f8fcf8;border-radius:12px;padding:16px;margin-top:15px}.resultgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.resultgrid .n{font:800 21px Manrope;margin-top:4px}.resultgrid small{font-size:9px;color:var(--muted)}.productrow{display:flex;align-items:center;gap:12px}.thumb{width:58px;height:58px;border-radius:10px;background:#eef2ee;display:grid;place-items:center;color:#8a968c;overflow:hidden;flex-shrink:0}.thumb img{width:100%;height:100%;object-fit:cover}.productrow h3{margin:0 0 4px;font:800 13px Manrope}.itemlist{display:grid;gap:10px}.itemcard{padding:14px}.itemcardtop{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.itemmeta{font-size:10px;color:var(--muted);line-height:1.7;margin-top:5px}.right{text-align:right}.walletbalance{background:#122218;color:#fff;border-radius:15px;padding:22px;margin-bottom:14px}.walletbalance small{color:#c0d0c3;font-size:10px}.walletbalance .amount{font:800 32px Manrope;margin:5px 0}.walletbalance p{font-size:10px;color:#c0d0c3;margin:0}.toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,20px);opacity:0;background:#17251b;color:white;padding:11px 16px;border-radius:9px;font-size:11px;transition:.2s;z-index:10}.toast.show{opacity:1;transform:translate(-50%,0)}.hidden{display:none!important}.authlist{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.check{display:flex;gap:8px;align-items:center;padding:10px;border:1px solid var(--line);border-radius:9px;font-size:10px;color:#536057}.check input{width:auto}.preview{max-width:150px;max-height:150px;object-fit:cover;border-radius:10px;margin-top:10px}.footer{padding:22px 0;text-align:center;color:#98a29a;font-size:9px}
+@media(max-width:800px){.layout{grid-template-columns:1fr;gap:10px;padding-top:14px}.nav{position:static;display:grid;grid-template-columns:repeat(4,1fr);gap:4px}.nav button{text-align:center;padding:10px 3px;font-size:10px}.nav .navhint{display:none}.grid{grid-template-columns:repeat(2,1fr)}.shell{padding:0 15px}.top{height:65px}.formgrid.three{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:520px){.formgrid,.formgrid.three{grid-template-columns:1fr}.wide{grid-column:auto}.panel{padding:16px}.stat{padding:13px}.stat .value{font-size:21px}.tag{font-size:8px;padding:7px}.resultgrid{grid-template-columns:repeat(2,1fr)}.itemcardtop{flex-direction:column}.right{text-align:left}.authlist{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="shell">
+<header class="top"><a class="brand" href="#"><span class="logo">R</span><span>RESELL <b>INTELLIGENCE</b></span></a><span class="tag">PERSONALE · VERSIONE 1.0</span></header>
+<div class="layout">
+<nav class="nav">
+<button class="active" data-page="dashboard">▦ &nbsp;Dashboard</button>
+<button data-page="analysis">⌕ &nbsp;Analizza articolo</button>
+<button data-page="inventory">▤ &nbsp;I miei articoli</button>
+<button data-page="wallet">€ &nbsp;Portafoglio</button>
+<div class="navhint">Analisi assistita, archivio acquisti e registro finanziario. I dati restano su questo dispositivo.</div>
+</nav>
+<main class="content">
+<section class="page active" id="dashboard">
+<div class="hero"><div class="eyebrow">IL TUO CENTRO RESSELLING</div><h1>Compra con criterio.<br><span class="green">Rivendi con margine.</span></h1><p>Analizza le occasioni, gestisci gli articoli e tieni sotto controllo ogni euro.</p></div>
+<div class="grid">
+<div class="stat"><div class="label">SALDO DISPONIBILE</div><div class="value" id="d-balance">€30,00</div><div class="sub">Capitale + movimenti</div></div>
+<div class="stat"><div class="label">PROFITTO REALIZZATO</div><div class="value green" id="d-profit">€0,00</div><div class="sub">Solo articoli venduti</div></div>
+<div class="stat"><div class="label">ARTICOLI IN GESTIONE</div><div class="value" id="d-active">0</div><div class="sub">Da valutare, acquistati o in vendita</div></div>
+<div class="stat"><div class="label">CAPITALE INVESTITO</div><div class="value" id="d-invested">€0,00</div><div class="sub">Acquisti non ancora recuperati</div></div>
+</div>
+<div class="sectionhead"><h2>Attività recente</h2><button class="btn secondary" data-go="analysis">＋ Nuova analisi</button></div>
+<div class="panel"><div id="recent" class="empty">Ancora nessuna attività. Inizia analizzando il link di un articolo.</div></div>
+<div class="notice"><div>ⓘ</div><div><b>Trasparenza delle analisi.</b> Questa versione non legge automaticamente le pagine Vinted né verifica i prezzi di vendita del marketplace. Il link viene archiviato; dati, condizioni e prezzi comparabili vanno inseriti o verificati da te. Il punteggio di autenticità è un indicatore di rischio, non una certificazione.</div></div>
+</section>
+<section class="page" id="analysis">
+<div class="hero"><div class="eyebrow">NUOVA OPPORTUNITÀ</div><h1>Analizza un <span class="green">articolo.</span></h1><p>Inserisci il link e i dati visibili dell'annuncio. Il motore calcolerà prezzo massimo d'acquisto, rivendita e margine stimato.</p></div>
+<form id="analysis-form" class="panel">
+<div class="panelhead"><div><h2>1. Annuncio e prodotto</h2><p>Compila i dati dell'articolo che stai valutando.</p></div><span class="pill">STEP 01</span></div>
+<div class="formgrid">
+<label class="wide">Link dell'annuncio Vinted<input id="a-url" type="url" placeholder="https://www.vinted.it/items/..." required></label>
+<label>Nome articolo<input id="a-title" maxlength="100" placeholder="Es. Felpa vintage logo ricamato" required></label>
+<label>Marca<input id="a-brand" maxlength="60" placeholder="Es. Nike, Levi's, Carhartt"></label>
+<label>Categoria<select id="a-category"><option>Felpe</option><option>Maglie e polo</option><option>Giacche</option><option>Jeans e pantaloni</option><option>Scarpe</option><option>Altro abbigliamento</option></select></label>
+<label>Taglia<input id="a-size" placeholder="Es. M, L, 32, 42"></label>
+<label>Prezzo richiesto (€)<input id="a-ask" type="number" min="0" step=".01" placeholder="18" required></label>
+<label>Condizioni<select id="a-condition"><option value="new">Nuovo con etichette</option><option value="excellent" selected>Ottime condizioni</option><option value="good">Buone condizioni</option><option value="fair">Segni di usura / difetti</option><option value="poor">Da riparare</option></select></label>
+<label class="wide">Difetti o dettagli visibili<textarea id="a-defects" placeholder="Es. piccolo alone sulla manica, stampa integra, zip funzionante..."></textarea></label>
+<label class="wide">Prezzi comparabili verificati (€)<input id="a-comps" type="text" placeholder="Es. 28, 32, 35 (inserisci prezzi di articoli simili)"><small class="muted">Usa articoli dello stesso modello, taglia e condizioni, preferibilmente venduti e non solo annunci ancora online.</small></label>
+</div>
+<div class="panelhead" style="margin-top:24px"><div><h2>2. Verifica autenticità</h2><p>Seleziona solo gli elementi che hai effettivamente controllato.</p></div><span class="pill warn">NON CERTIFICATIVA</span></div>
+<div class="authlist">
+<label class="check"><input type="checkbox" id="auth-receipt"> Ricevuta o prova d'acquisto verificabile</label>
+<label class="check"><input type="checkbox" id="auth-label"> Etichette e codici coerenti</label>
+<label class="check"><input type="checkbox" id="auth-logo"> Logo, font e finiture coerenti</label>
+<label class="check"><input type="checkbox" id="auth-detail"> Foto dettagliate e sufficienti</label>
+</div>
+<label style="margin-top:13px">Valutazione del venditore<select id="a-seller"><option value="unknown">Non verificata</option><option value="mixed">Poche informazioni / feedback misti</option><option value="good">Feedback positivi e storico credibile</option></select></label>
+<div class="panelhead" style="margin-top:24px"><div><h2>3. Simulazione economica</h2><p>Stima prudente: puoi modificare i costi secondo il tuo caso.</p></div><span class="pill">STEP 03</span></div>
+<div class="formgrid three">
+<label>Rivendita prevista (€)<input id="a-resale" type="number" min="0" step=".01" placeholder="30" required></label>
+<label>Costi extra (€)<input id="a-costs" type="number" min="0" step=".01" value="0"></label>
+<label>Profitto minimo desiderato (€)<input id="a-minprofit" type="number" min="0" step=".01" value="10"></label>
+</div>
+<div class="actions"><button class="btn" type="submit">Analizza e calcola</button><button class="btn ghost" type="reset">Pulisci</button></div>
+<div id="analysis-result" class="resultbox hidden"></div>
+</form>
+</section>
+<section class="page" id="inventory">
+<div class="hero"><div class="eyebrow">IL TUO MAGAZZINO</div><h1>I miei <span class="green">articoli.</span></h1><p>Segui ogni articolo dalla valutazione alla vendita e registra i movimenti automaticamente.</p></div>
+<div class="sectionhead"><h2>Archivio prodotti</h2><span class="pill" id="inventory-count">0 ARTICOLI</span></div>
+<div id="inventory-list" class="itemlist"><div class="empty">Non hai ancora salvato articoli.</div></div>
+</section>
+<section class="page" id="wallet">
+<div class="hero"><div class="eyebrow">CONTROLLO FINANZIARIO</div><h1>Il tuo <span class="green">portafoglio.</span></h1><p>Ogni acquisto e vendita aggiorna il saldo e lo storico dei movimenti.</p></div>
+<div class="walletbalance"><small>SALDO DISPONIBILE</small><div class="amount" id="w-balance">€30,00</div><p id="w-caption">Capitale iniziale: €30,00</p></div>
+<div class="grid" style="margin-bottom:16px">
+<div class="stat"><div class="label">TOTALE INCASSI</div><div class="value green" id="w-in">€0,00</div></div>
+<div class="stat"><div class="label">TOTALE USCITE</div><div class="value red" id="w-out">€0,00</div></div>
+<div class="stat"><div class="label">PROFITTO REALIZZATO</div><div class="value" id="w-profit">€0,00</div></div>
+<div class="stat"><div class="label">CAPITALE INVESTITO</div><div class="value" id="w-invested">€0,00</div></div>
+</div>
+<div class="panel">
+<div class="panelhead"><div><h2>Imposta capitale iniziale</h2><p>Puoi aggiornare il saldo di partenza prima di iniziare.</p></div></div>
+<div class="formgrid"><label>Capitale iniziale (€)<input id="initial-capital" type="number" min="0" step=".01" value="30"></label><label>Registra movimento manuale (€)<input id="manual-amount" type="number" step=".01" placeholder="Es. -5 oppure 20"></label><label class="wide">Descrizione movimento<input id="manual-note" placeholder="Es. Imballaggio, rimborso, altra spesa"></label></div>
+<div class="actions"><button class="btn secondary" id="save-capital">Aggiorna capitale</button><button class="btn" id="add-movement">Registra movimento</button></div>
+</div>
+<div class="sectionhead"><h2>Storico movimenti</h2><button class="btn ghost" id="export-data">Esporta backup JSON</button></div>
+<div class="panel"><div class="tablewrap"><table><thead><tr><th>Data</th><th>Descrizione</th><th>Articolo</th><th>Importo</th></tr></thead><tbody id="movements"><tr><td colspan="4" class="muted">Nessun movimento registrato.</td></tr></tbody></table></div></div>
+<div class="notice"><div>ⓘ</div><div><b>Registro personale, non contabilità fiscale.</b> Il saldo e i profitti sono calcoli gestionali. Non sostituiscono fatture, ricevute, dichiarazioni o gli adempimenti fiscali eventualmente dovuti.</div></div>
+</section>
+<div class="footer">RESELL INTELLIGENCE · Dati salvati localmente nel browser · Esporta periodicamente un backup</div>
+</main></div></div>
+<div id="toast" class="toast"></div>
+<script>
+const KEY='resell_intelligence_v1';
+const fmt=n=>new Intl.NumberFormat('it-IT',{style:'currency',currency:'EUR'}).format(Number(n)||0);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random();
+let state;try{state=JSON.parse(localStorage.getItem(KEY)||'null')}catch{}
+if(!state||!Array.isArray(state.items)||!Array.isArray(state.moves))state={capital:30,items:[],moves:[]};
+const $=id=>document.getElementById(id);
+function persist(){localStorage.setItem(KEY,JSON.stringify(state));renderAll()}
+function toast(s){$('toast').textContent=s;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),2200)}
+function balance(){return Number(state.capital||0)+state.moves.reduce((s,m)=>s+Number(m.amount||0),0)}
+function totals(){const ins=state.moves.filter(m=>m.amount>0).reduce((s,m)=>s+m.amount,0),out=-state.moves.filter(m=>m.amount<0).reduce((s,m)=>s+m.amount,0);const profit=state.items.filter(i=>i.status==='sold').reduce((s,i)=>s+Number(i.sale||0)-Number(i.buy||0)-Number(i.costs||0),0);const invested=state.items.filter(i=>['purchased','listed'].includes(i.status)).reduce((s,i)=>s+Number(i.buy||0)+Number(i.costs||0),0);return{ins,out,profit,invested}}
+function move(amount,note,item=''){state.moves.unshift({id:uid(),date:new Date().toISOString(),amount:Number(amount),note,item})}
+function go(page){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===page));document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===page));window.scrollTo({top:0,behavior:'smooth'});renderAll()}
+document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.page)));
+document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.go)));
+function renderAll(){const t=totals();$('d-balance').textContent=fmt(balance());$('d-profit').textContent=fmt(t.profit);$('d-active').textContent=state.items.filter(i=>i.status!=='sold').length;$('d-invested').textContent=fmt(t.invested);$('w-balance').textContent=fmt(balance());$('w-caption').textContent='Capitale iniziale: '+fmt(state.capital);$('w-in').textContent=fmt(t.ins);$('w-out').textContent=fmt(t.out);$('w-profit').textContent=fmt(t.profit);$('w-invested').textContent=fmt(t.invested);$('initial-capital').value=state.capital;
+renderRecent();renderInventory();renderMoves()}
+function statusLabel(s){return({watching:'Da valutare',purchased:'Acquistato',listed:'In vendita',sold:'Venduto'})[s]||s}
+function renderRecent(){const arr=[...state.items].slice(0,4);$('recent').className=arr.length?'itemlist':'empty';$('recent').innerHTML=arr.length?arr.map(i=>'<div class="itemcard"><div class="itemcardtop"><div><div class="productrow"><div class="thumb">▣</div><div><h3>'+esc(i.title)+'</h3><div class="itemmeta">'+esc(i.brand||'Marca non indicata')+' · '+esc(i.size||'Taglia n.d.')+' · '+esc(i.conditionLabel)+'</div></div></div></div><div class="right"><span class="pill '+(i.status==='sold'?'good':'')+'">'+statusLabel(i.status)+'</span><div style="font:800 15px Manrope;margin-top:7px">'+fmt(i.profitEstimate)+'</div><small class="muted">margine stimato</small></div></div></div>').join(''):'Ancora nessuna attività. Inizia analizzando il link di un articolo.'}
+function renderInventory(){const arr=state.items;$('inventory-count').textContent=arr.length+' ARTICOLI';$('inventory-list').innerHTML=arr.length?arr.map(i=>'<article class="itemcard"><div class="itemcardtop"><div><div class="productrow"><div class="thumb">▣</div><div><h3>'+esc(i.title)+'</h3><div class="itemmeta">'+esc(i.brand||'Marca non indicata')+' · '+esc(i.category)+' · '+esc(i.size||'Taglia n.d.')+'<br>Annuncio: '+fmt(i.ask)+' · Acquisto consigliato: '+fmt(i.maxBuy)+' · Rivendita stimata: '+fmt(i.resale)+'</div><div style="margin-top:8px"><a href="'+esc(i.url)+'" target="_blank" rel="noopener" class="muted">Apri annuncio originale ↗</a></div></div></div></div><div class="right"><span class="pill '+(i.status==='sold'?'good':i.status==='watching'?'warn':'')+'">'+statusLabel(i.status)+'</span><div style="font:800 17px Manrope;margin-top:7px">'+fmt(i.status==='sold'?i.sale-i.buy-i.costs:i.profitEstimate)+'</div><small class="muted">'+(i.status==='sold'?'profitto effettivo':'margine stimato')+'</small></div></div><div class="actions">'+(i.status==='watching'?'<button class="btn secondary" data-action="buy" data-id="'+i.id+'">Segna acquistato</button>':'')+(i.status==='purchased'?'<button class="btn secondary" data-action="listed" data-id="'+i.id+'">Pubblicato in vendita</button>':'')+(i.status==='purchased'||i.status==='listed'?'<button class="btn" data-action="sell" data-id="'+i.id+'">Registra vendita</button>':'')+'<button class="btn ghost" data-action="copy" data-id="'+i.id+'">Descrizione</button><button class="btn danger" data-action="delete" data-id="'+i.id+'">Elimina</button></div></article>').join(''):'<div class="empty">Non hai ancora salvato articoli. Vai su “Analizza articolo” per aggiungerne uno.</div>'}
+function renderMoves(){const arr=state.moves;$('movements').innerHTML=arr.length?arr.map(m=>'<tr><td>'+new Date(m.date).toLocaleDateString('it-IT')+'</td><td>'+esc(m.note)+'</td><td>'+esc(m.item||'—')+'</td><td class="'+(m.amount>=0?'green':'red')+'"><strong>'+(m.amount>=0?'+':'')+fmt(m.amount)+'</strong></td></tr>').join(''):'<tr><td colspan="4" class="muted">Nessun movimento registrato.</td></tr>'}
+function parseComps(s){return String(s).split(/[,;\s]+/).map(x=>Number(x.replace(',','.'))).filter(x=>Number.isFinite(x)&&x>0)}
+const conditionFactor={new:1,excellent:.92,good:.82,fair:.65,poor:.4};
+const conditionText={new:'Nuovo con etichette',excellent:'Ottime condizioni',good:'Buone condizioni',fair:'Segni di usura / difetti',poor:'Da riparare'};
+$('analysis-form').addEventListener('submit',e=>{e.preventDefault();const url=$('a-url').value.trim();try{const u=new URL(url);if(!['vinted.it','www.vinted.it','vinted.com','www.vinted.com'].includes(u.hostname))throw 0}catch{$('analysis-result').classList.remove('hidden');$('analysis-result').innerHTML='<span class="pill bad">Link non valido</span><p class="muted">Inserisci un link Vinted valido.</p>';return}
+const ask=Number($('a-ask').value),resaleInput=Number($('a-resale').value),costs=Number($('a-costs').value)||0,minprofit=Number($('a-minprofit').value)||0,condition=$('a-condition').value,comps=parseComps($('a-comps').value);
+const compsMedian=comps.length?[...comps].sort((a,b)=>a-b)[Math.floor(comps.length/2)]:null;
+const resale=compsMedian?Math.min(resaleInput,compsMedian*conditionFactor[condition]):resaleInput;
+const maxBuy=Math.max(0,resale-costs-minprofit);
+const profit=resale-ask-costs,margin=ask>0?profit/ask*100:0;
+const checks=['auth-receipt','auth-label','auth-logo','auth-detail'].filter(id=>$(id).checked).length;
+const seller=$('a-seller').value;
+let authScore=Math.min(100,checks*15+(seller==='good'?20:seller==='mixed'?5:0));
+let authText=authScore>=65?'Più elementi coerenti, verifica comunque i dettagli':authScore>=35?'Verifiche incomplete: chiedi ulteriori prove':'Informazioni insufficienti: rischio non valutabile';
+let verdict=profit>=minprofit?'Margine potenzialmente interessante':profit>0?'Margine ridotto':'Non conveniente al prezzo attuale';
+let badge=profit>=minprofit?'good':profit>0?'warn':'bad';
+const id=uid();
+$('analysis-result').classList.remove('hidden');
+$('analysis-result').innerHTML='<div class="panelhead"><div><h2>Risultato analisi</h2><p>Stima euristica basata sui dati inseriti, non su quotazioni Vinted verificate.</p></div><span class="pill '+badge+'">'+verdict+'</span></div><div class="resultgrid"><div><small>Prezzo massimo acquisto</small><div class="n green">'+fmt(maxBuy)+'</div></div><div><small>Rivendita stimata</small><div class="n">'+fmt(resale)+'</div></div><div><small>Margine al prezzo richiesto</small><div class="n '+(profit>=0?'green':'red')+'">'+fmt(profit)+'</div></div></div><div class="notice"><div>ⓘ</div><div><b>Autenticità: '+authScore+'/100 · '+authText+'.</b> Questo punteggio misura soltanto la presenza di controlli selezionati. Non certifica che l'articolo sia originale. Per marchi a rischio chiedi ricevuta, codici e foto dettagliate; se restano dubbi, non acquistare.</div></div><p class="muted">Prezzi comparabili inseriti: '+(comps.length?comps.map(fmt).join(', '):'nessuno')+'. '+(compsMedian?'La stima è stata limitata in base alla mediana dei comparabili e alle condizioni.':'Aggiungi prezzi comparabili verificati per migliorare la stima.')+'</p><div class="actions"><button class="btn" id="save-candidate">Salva nel mio archivio</button><button class="btn secondary" id="make-description">Genera descrizione</button></div><div id="generated" class="hidden" style="margin-top:15px"><label>Descrizione pronta da copiare<textarea id="generated-text" readonly></textarea></label><div class="actions"><button class="btn secondary" id="copy-description">Copia descrizione</button></div></div>';
+const item={id,url,title:$('a-title').value.trim(),brand:$('a-brand').value.trim(),category:$('a-category').value,size:$('a-size').value.trim(),ask,condition,conditionLabel:conditionText[condition],defects:$('a-defects').value.trim(),comps,resale,maxBuy,costs,profitEstimate:profit,authScore,authText,status:'watching',created:new Date().toISOString(),description:''};
+$('save-candidate').addEventListener('click',()=>{if(state.items.some(x=>x.url===url)){toast('Questo annuncio è già in archivio');return}state.items.unshift(item);persist();toast('Articolo salvato nell’archivio');});
+function makeDesc(){const title=(item.brand+' '+item.title).trim();return title+'\n\n'+(item.brand?'Marca: '+item.brand+'\n':'')+'Categoria: '+item.category+'\n'+(item.size?'Taglia: '+item.size+'\n':'')+'Condizioni: '+item.conditionLabel+'\n\n'+(item.defects?'Dettagli e difetti: '+item.defects+'\n\n':'')+'Articolo come da foto. Per qualsiasi informazione o foto aggiuntiva, scrivimi pure.\n\n#'+[item.brand,item.category].filter(Boolean).join(' #').replace(/[^a-zA-Z0-9À-ÿ #]/g,'').replace(/\s+/g,'');}
+$('make-description').addEventListener('click',()=>{$('generated').classList.remove('hidden');$('generated-text').value=makeDesc();item.description=$('generated-text').value;});
+$('copy-description').addEventListener('click',()=>navigator.clipboard.writeText($('generated-text').value).then(()=>toast('Descrizione copiata')).catch(()=>toast('Seleziona e copia il testo')));
+});
+$('inventory-list').addEventListener('click',e=>{const b=e.target.closest('[data-action]');if(!b)return;const item=state.items.find(i=>i.id===b.dataset.id);if(!item)return;const action=b.dataset.action;
+if(action==='buy'){if(item.maxBuy>balance()){if(!confirm('Il prezzo massimo consigliato supera il saldo attuale. Registrare comunque l’acquisto?'))return}const actual=prompt('Prezzo effettivamente pagato (€):',String(item.ask));if(actual===null)return;const buy=Number(actual.replace(',','.'));if(!Number.isFinite(buy)||buy<=0){toast('Importo non valido');return}item.buy=buy;item.status='purchased';move(-buy,'Acquisto articolo',item.title);persist();toast('Acquisto registrato e saldo aggiornato')}
+if(action==='listed'){item.status='listed';persist();toast('Articolo segnato come in vendita')}
+if(action==='sell'){const actual=prompt('Prezzo effettivo di vendita (€):',String(item.resale));if(actual===null)return;const sale=Number(actual.replace(',','.'));if(!Number.isFinite(sale)||sale<=0){toast('Importo non valido');return}item.sale=sale;item.status='sold';move(sale,'Vendita articolo',item.title);persist();toast('Vendita registrata e saldo aggiornato')}
+if(action==='copy'){const desc=item.description||((item.brand+' '+item.title).trim()+'\n\nMarca: '+(item.brand||'Da specificare')+'\nCategoria: '+item.category+'\nTaglia: '+(item.size||'Da specificare')+'\nCondizioni: '+item.conditionLabel+'\n'+(item.defects?'Difetti: '+item.defects+'\n':'')+'Articolo come da foto. Per ulteriori informazioni, scrivimi pure.');navigator.clipboard.writeText(desc).then(()=>toast('Descrizione copiata')).catch(()=>prompt('Copia la descrizione:',desc))}
+if(action==='delete'){if(!confirm('Eliminare questo articolo? I movimenti già registrati non verranno cancellati.'))return;state.items=state.items.filter(i=>i.id!==item.id);persist();toast('Articolo eliminato')}
+});
+$('save-capital').addEventListener('click',()=>{const v=Number($('initial-capital').value);if(!Number.isFinite(v)||v<0){toast('Capitale non valido');return}state.capital=v;persist();toast('Capitale iniziale aggiornato')});
+$('add-movement').addEventListener('click',()=>{const v=Number($('manual-amount').value),note=$('manual-note').value.trim();if(!Number.isFinite(v)||v===0||!note){toast('Inserisci importo e descrizione');return}move(v,note);$('manual-amount').value='';$('manual-note').value='';persist();toast('Movimento registrato')});
+$('export-data').addEventListener('click',()=>{const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='resell-intelligence-backup.json';a.click();URL.revokeObjectURL(a.href)});
+renderAll();
+if('serviceWorker'in navigator&&location.protocol.startsWith('http'))addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+</script>
+</body></html>
